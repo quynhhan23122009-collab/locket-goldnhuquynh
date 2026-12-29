@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Admin Demo | LOCKET GOLD</title><link rel="stylesheet" href="style.css"></head><body>
+<header class="top"><a class="brand" href="index.html">♛ LOCKET <b>GOLD</b></a><nav><a href="index.html">← Về trang chủ</a></nav></header>
+<main class="section"><div class="section-head"><span class="eyebrow">LOCALSTORAGE DEMO</span><h2>Quản lý <em>đơn hàng</em></h2><p>Chỉ xem được dữ liệu trên trình duyệt đã tạo đơn. Đây không phải hệ thống quản trị bảo mật.</p></div>
+<div class="notice"><b>Chế độ demo</b><p>Không có đăng nhập an toàn, backend hoặc đồng bộ nhiều thiết bị. Không dùng trang này để lưu dữ liệu khách hàng thật.</p></div>
+<div style="display:flex;gap:12px;flex-wrap:wrap;margin:20px 0"><input id="search" placeholder="Tìm mã đơn / tên / liên hệ" style="flex:1;min-width:220px;padding:12px;border-radius:10px"><button class="btn" id="refresh">Làm mới</button><button class="btn" id="clear" style="background:#d77">Xóa dữ liệu demo</button></div>
+<div id="summary" class="features" style="margin-bottom:22px"></div><div style="overflow:auto"><table style="width:100%;border-collapse:collapse;min-width:720px;background:#111a42"><thead><tr><th>Mã đơn</th><th>Khách hàng</th><th>Gói</th><th>Giá</th><th>Trạng thái</th><th>Ngày tạo</th><th>Thao tác</th></tr></thead><tbody id="orders"></tbody></table></div></main><footer>LOCKET GOLD · Admin demo</footer>
+<script>
+const money=n=>new Intl.NumberFormat('vi-VN').format(n)+'đ';
+function render(){const all=JSON.parse(localStorage.getItem('lg_demo_orders')||'[]');const q=document.getElementById('search').value.toLowerCase();const data=all.filter(o=>(o.id+o.name+o.contact).toLowerCase().includes(q));
+document.getElementById('summary').innerHTML=[['Tổng đơn',all.length],['Chờ tư vấn',all.filter(o=>o.status==='Chờ tư vấn').length],['Đã xử lý',all.filter(o=>o.status==='Đã xử lý').length]].map(x=>`<div class="feature"><small>${x[0]}</small><b>${x[1]}</b></div>`).join('');
+document.getElementById('orders').innerHTML=data.map(o=>`<tr><td>${o.id}</td><td>${esc(o.name)}<br><small>${esc(o.contact)}</small></td><td>${esc(o.plan)}</td><td>${money(o.price)}</td><td><select data-id="${o.id}" class="status"><option ${o.status==='Chờ tư vấn'?'selected':''}>Chờ tư vấn</option><option ${o.status==='Đã xử lý'?'selected':''}>Đã xử lý</option><option ${o.status==='Đã hủy'?'selected':''}>Đã hủy</option></select></td><td>${new Date(o.createdAt).toLocaleString('vi-VN')}</td><td><button data-delete="${o.id}">Xóa</button></td></tr>`).join('')||'<tr><td colspan="7" style="padding:20px;text-align:center">Chưa có đơn hàng demo</td></tr>';
+document.querySelectorAll('.status').forEach(s=>s.onchange=()=>{const a=JSON.parse(localStorage.getItem('lg_demo_orders')||'[]');const o=a.find(x=>x.id===s.dataset.id);if(o)o.status=s.value;localStorage.setItem('lg_demo_orders',JSON.stringify(a));render();});
+document.querySelectorAll('[data-delete]').forEach(b=>b.onclick=()=>{if(confirm('Xóa đơn demo này?')){localStorage.setItem('lg_demo_orders',JSON.stringify(all.filter(o=>o.id!==b.dataset.delete)));render();}});
+}
+function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+document.getElementById('search').addEventListener('input',render);document.getElementById('refresh').onclick=render;document.getElementById('clear').onclick=()=>{if(confirm('Xóa toàn bộ dữ liệu demo trên trình duyệt này?')){localStorage.removeItem('lg_demo_orders');render();}};render();
+</script></body></html>
